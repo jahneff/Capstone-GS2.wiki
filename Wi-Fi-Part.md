@@ -6,159 +6,124 @@ Simple Wi-Fi setup tutorial with Wi-Fi scanning code:
 Detailed Wi-Fi setup tutorial with Wi-Fi connecting code to play around:
 [https://create.arduino.cc/projecthub/nazarenko_a_v/mkr1000-connecting-to-the-wifi-3-steps-d02fed?f=1](https://create.arduino.cc/projecthub/nazarenko_a_v/mkr1000-connecting-to-the-wifi-3-steps-d02fed?f=1)
 
-Following is the code I found useful for connecting wifi. I played around with it before my board became undetected. This is the original file without any tweak. It has all the instructions to tweak it as comment. 
-> /*==============================================================================
- * WIFI CONFIGURATION
- *
- * You must configure your particular hardware. Follow the steps below.
- *
- * Currently StandardFirmataWiFi is configured as a server. An option to
- * configure as a client may be added in the future.
- *============================================================================*/
-
-// STEP 1 [REQUIRED]
-// Uncomment / comment the appropriate set of includes for your hardware (OPTION A, B or C)
-// Option A is enabled by default.
-
+Following is the code I found useful for connecting wifi from the second link. I played around with it before my board became undetected. This is the original file without any tweak.
+> #include <WiFi101.h>
+#include <WiFiClient.h>
+#include <WiFiServer.h>
+#include <WiFiSSLClient.h>
+#include <WiFiUdp.h>
+ 
 /*
- * OPTION A: Configure for Arduino WiFi shield
- *
- * This will configure StandardFirmataWiFi to use the original WiFi library (deprecated) provided
- * with the Arduino IDE. It is supported by the Arduino WiFi shield (a discontinued product) and
- * is compatible with 802.11 B/G networks.
- *
- * To configure StandardFirmataWiFi to use the Arduino WiFi shield
- * leave the #define below uncommented.
+ * This example is modified from the original file 
+ * https://github.com/arduino-libraries/WiFi101/blob/master/examples/SimpleWebServerWiFi/SimpleWebServerWiFi.ino
  */
-//#define ARDUINO_WIFI_SHIELD
-
-//do not modify these next 4 lines
-#ifdef ARDUINO_WIFI_SHIELD
-#include "utility/WiFiStream.h"
-WiFiStream stream;
-#endif
-
-/*
- * OPTION B: Configure for WiFi 101
- *
- * This will configure StandardFirmataWiFi to use the WiFi101 library, which works with the Arduino WiFi101
- * shield and devices that have the WiFi101 chip built in (such as the MKR1000). It is compatible
- * with 802.11 B/G/N networks.
- *
- * To enable, uncomment the #define WIFI_101 below and verify the #define values under
- * options A and C are commented out.
- *
- * IMPORTANT: You must have the WiFI 101 library installed. To easily install this library, opent the library manager via:
- * Arduino IDE Menus: Sketch > Include Library > Manage Libraries > filter search for "WiFi101" > Select the result and click 'install'
- */
-#define WIFI_101
-
-//do not modify these next 4 lines
-#ifdef WIFI_101
-#include "utility/WiFi101Stream.h"
-WiFi101Stream stream;
-#endif
-
-/*
- * OPTION C: Configure for HUZZAH
- *
- * HUZZAH is not yet supported, this will be added in a later revision to StandardFirmataWiFi
- */
-
-//------------------------------
-// TODO
-//------------------------------
-//#define HUZZAH_WIFI
-
-
-// STEP 2 [REQUIRED for all boards and shields]
-// replace this with your wireless network SSID
-char ssid[] = "Youssef";
-
-// STEP 3 [OPTIONAL for all boards and shields]
-// if you want to use a static IP (v4) address, uncomment the line below. You can also change the IP.
-// if this line is commented out, the WiFi shield will attempt to get an IP from the DHCP server
-// #define STATIC_IP_ADDRESS 192,168,1,113
-
-// STEP 4 [REQUIRED for all boards and shields]
-// define your port number here, you will need this to open a TCP connection to your Arduino
-#define SERVER_PORT 3030
-
-// STEP 5 [REQUIRED for all boards and shields]
-// determine your network security type (OPTION A, B, or C). Option A is the most common, and the default.
-
-
-/*
- * OPTION A: WPA / WPA2
- *
- * WPA is the most common network security type. A passphrase is required to connect to this type.
- *
- * To enable, leave #define WIFI_WPA_SECURITY uncommented below, set your wpa_passphrase value appropriately,
- * and do not uncomment the #define values under options B and C
- */
-#define WIFI_WPA_SECURITY
-
-#ifdef WIFI_WPA_SECURITY
-char wpa_passphrase[] = "Youssef5";
-#endif  //WIFI_WPA_SECURITY
-
-/*
- * OPTION B: WEP
- *
- * WEP is a less common (and regarded as less safe) security type. A WEP key and its associated index are required
- * to connect to this type.
- *
- * To enable, Uncomment the #define below, set your wep_index and wep_key values appropriately, and verify
- * the #define values under options A and C are commented out.
- */
-//#define WIFI_WEP_SECURITY
-
-//#ifdef WIFI_WEP_SECURITY
-////The wep_index below is a zero-indexed value.
-////Valid indices are [0-3], even if your router/gateway numbers your keys [1-4].
-//byte wep_index = 0;
-//char wep_key[] = "your_wep_key";
-//#endif  //WIFI_WEP_SECURITY
-
-/*
- * OPTION C: Open network (no security)
- *
- * Open networks have no security, can be connected to by any device that knows the ssid, and are unsafe.
- *
- * To enable, uncomment #define WIFI_NO_SECURITY below and verify the #define values
- * under options A and B are commented out.
- */
-//#define WIFI_NO_SECURITY
-
-/*==============================================================================
- * CONFIGURATION ERROR CHECK (don't change anything here)
- *============================================================================*/
-
-#if ((defined(ARDUINO_WIFI_SHIELD) && (defined(WIFI_101) || defined(HUZZAH_WIFI))) || (defined(WIFI_101) && defined(HUZZAH_WIFI)))
-#error "you may not define more than one wifi device type in wifiConfig.h."
-#endif //WIFI device type check
-
-#if !(defined(ARDUINO_WIFI_SHIELD) || defined(WIFI_101) || defined(HUZZAH_WIFI))
-#error "you must define a wifi device type in wifiConfig.h."
-#endif
-
-#if ((defined(WIFI_NO_SECURITY) && (defined(WIFI_WEP_SECURITY) || defined(WIFI_WPA_SECURITY))) || (defined(WIFI_WEP_SECURITY) && defined(WIFI_WPA_SECURITY)))
-#error "you may not define more than one security type at the same time in wifiConfig.h."
-#endif  //WIFI_* security define check
-
-#if !(defined(WIFI_NO_SECURITY) || defined(WIFI_WEP_SECURITY) || defined(WIFI_WPA_SECURITY))
-#error "you must define a wifi security type in wifiConfig.h."
-#endif  //WIFI_* security define check
-
-/*==============================================================================
- * PIN IGNORE MACROS (don't change anything here)
- *============================================================================*/
-
-// ignore SPI pins, pin 5 (reset WiFi101 shield), pin 7 (WiFi handshake) and pin 10 (WiFi SS)
-// also don't ignore SS pin if it's not pin 10
-// TODO - need to differentiate between Arduino WiFi1 101 Shield and Arduino MKR1000
-#define IS_IGNORE_WIFI101_SHIELD(p)  ((p) == 10 || (IS_PIN_SPI(p) && (p) != SS) || (p) == 5 || (p) == 7)
-
-// ignore SPI pins, pin 4 (SS for SD-Card on WiFi-shield), pin 7 (WiFi handshake) and pin 10 (WiFi SS)
-#define IS_IGNORE_WIFI_SHIELD(p)     ((IS_PIN_SPI(p) || (p) == 4) || (p) == 7 || (p) == 10)
-
+#include <SPI.h>
+#include <WiFi101.h>
+ 
+char ssid[] = "yourNetworkSSID";      //  your network SSID (name)
+char pass[] = "yourNetworkPassword";   // your network password
+int keyIndex = 0;                 // your network key Index number (needed only for WEP)
+int ledpin = 6;
+bool val = true;
+ 
+int status = WL_IDLE_STATUS;
+WiFiServer server(80);
+ 
+void setup() {
+  Serial.begin(9600);      // initialize serial communication
+  Serial.print("Start Serial ");
+  pinMode(ledpin, OUTPUT);      // set the LED pin mode
+  // Check for the presence of the shield
+  Serial.print("WiFi101 shield: ");
+  if (WiFi.status() == WL_NO_SHIELD) {
+    Serial.println("NOT PRESENT");
+    return; // don't continue
+  }
+  Serial.println("DETECTED");
+  // attempt to connect to Wifi network:
+  while ( status != WL_CONNECTED) {
+    digitalWrite(ledpin, LOW);
+    Serial.print("Attempting to connect to Network named: ");
+    Serial.println(ssid);                   // print the network name (SSID);
+    digitalWrite(ledpin, HIGH);
+    // Connect to WPA/WPA2 network. Change this line if using open or WEP network:
+    status = WiFi.begin(ssid, pass);
+    // wait 10 seconds for connection:
+    delay(10000);
+  }
+  server.begin();                           // start the web server on port 80
+  printWifiStatus();                        // you're connected now, so print out the status
+  digitalWrite(ledpin, HIGH);
+}
+void loop() {
+  WiFiClient client = server.available();   // listen for incoming clients
+ 
+  if (client) {                             // if you get a client,
+    Serial.println("new client");           // print a message out the serial port
+    String currentLine = "";                // make a String to hold incoming data from the client
+    while (client.connected()) {            // loop while the client's connected
+      if (client.available()) {             // if there's bytes to read from the client,
+        char c = client.read();             // read a byte, then
+        Serial.write(c);                    // print it out the serial monitor
+        if (c == '\n') {                    // if the byte is a newline character
+ 
+          // if the current line is blank, you got two newline characters in a row.
+          // that's the end of the client HTTP request, so send a response:
+          if (currentLine.length() == 0) {
+            // HTTP headers always start with a response code (e.g. HTTP/1.1 200 OK)
+            // and a content-type so the client knows what's coming, then a blank line:
+            client.println("HTTP/1.1 200 OK");
+            client.println("Content-type:text/html");
+            client.println();
+ 
+            // the content of the HTTP response follows the header:
+            client.print("Click <a href=\"/H\">here</a> turn the LED on pin 9 on<br>");
+            client.print("Click <a href=\"/L\">here</a> turn the LED on pin 9 off<br>");
+ 
+            // The HTTP response ends with another blank line:
+            client.println();
+            // break out of the while loop:
+            break;
+          }
+          else {      // if you got a newline, then clear currentLine:
+            currentLine = "";
+          }
+        }
+        else if (c != '\r') {    // if you got anything else but a carriage return character,
+          currentLine += c;      // add it to the end of the currentLine
+        }
+ 
+        // Check to see if the client request was "GET /H" or "GET /L":
+        if (currentLine.endsWith("GET /H")) {
+          digitalWrite(ledpin, HIGH);               // GET /H turns the LED on
+        }
+        if (currentLine.endsWith("GET /L")) {
+          digitalWrite(ledpin, LOW);                // GET /L turns the LED off
+        }
+      }
+    }
+    // close the connection:
+    client.stop();
+    Serial.println("client disonnected");
+  }
+}
+ 
+void printWifiStatus() {
+  // print the SSID of the network you're attached to:
+  Serial.print("SSID: ");
+  Serial.println(WiFi.SSID());
+ 
+  // print your WiFi shield's IP address:
+  IPAddress ip = WiFi.localIP();
+  Serial.print("IP Address: ");
+  Serial.println(ip);
+ 
+  // print the received signal strength:
+  long rssi = WiFi.RSSI();
+  Serial.print("signal strength (RSSI):");
+  Serial.print(rssi);
+  Serial.println(" dBm");
+  // print where to go in a browser:
+  Serial.print("To see this page in action, open a browser to http://");
+  Serial.println(ip);
+}
